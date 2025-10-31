@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { Customer } from './entities/customer.entity';
+import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateCustomerDto } from './dto/create-customer.dto';
@@ -16,6 +17,10 @@ export class CustomersService {
     
     @InjectModel( Customer.name )
     private readonly customerModel: Model<Customer>,
+
+    @InjectModel( Order.name )
+    private readonly orderModel: Model<Order>,
+
 
   ) {}
 
@@ -95,7 +100,14 @@ export class CustomersService {
     if ( !isValidObjectId( id ) ) {
       throw new BadRequestException(`id "${ id }" not Valid`);
     }
+
+    const invoices = await this.orderModel.findOne({id_client: id });
+    if (invoices) {
+      throw new BadRequestException(`"No Puede Borrar el Cliente "${ id }"por que tiene Comprobantes con este cliente "`);
+      return;
+    }
     
+
     const { deletedCount } = await this.customerModel.deleteOne({ _id: id });
     if ( deletedCount === 0 )
       throw new BadRequestException(`Registro with id "${ id }" not found`);

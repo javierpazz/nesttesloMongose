@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { StateOrd } from './entities/estadosorden.entity';
+import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateStateOrdDto } from './dto/create-estadosorden.dto';
@@ -16,7 +17,8 @@ export class EstadosordenService {
     
     @InjectModel( StateOrd.name )
     private readonly estadosordenModel: Model<StateOrd>,
-
+    @InjectModel( Order.name )
+    private readonly orderModel: Model<Order>,
   ) {}
 
 
@@ -95,7 +97,12 @@ export class EstadosordenService {
     if ( !isValidObjectId( id ) ) {
       throw new BadRequestException(`id "${ id }" not Valid`);
     }
-    
+        
+    const invoices = await this.orderModel.findOne({id_instru: id });
+    if (invoices) {
+      throw new BadRequestException(`"No Puede Borrar "${ id }"por que tiene Movimientos con este Estado "`);
+      return;
+    }
     const { deletedCount } = await this.estadosordenModel.deleteOne({ _id: id });
     if ( deletedCount === 0 )
       throw new BadRequestException(`Registro with id "${ id }" not found`);

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { Supplier } from './entities/proveedore.entity';
+import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateProveedoreDto } from './dto/create-proveedore.dto';
@@ -17,6 +18,8 @@ export class ProveedoresService {
     @InjectModel( Supplier.name )
     private readonly proveedoreModel: Model<Supplier>,
 
+    @InjectModel( Order.name )
+    private readonly orderModel: Model<Order>,
   ) {}
 
 
@@ -94,6 +97,12 @@ export class ProveedoresService {
   async remove(id: string) {
     if ( !isValidObjectId( id ) ) {
       throw new BadRequestException(`id "${ id }" not Valid`);
+    }
+
+    const invoices = await this.orderModel.findOne({supplier: id });
+    if (invoices) {
+      throw new BadRequestException(`"No Puede Borrar el "${ id }"por que tiene Movimientos con este Proveedor"`);
+      return;
     }
     
     const { deletedCount } = await this.proveedoreModel.deleteOne({ _id: id });

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { Valuee } from './entities/valore.entity';
+// import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateValoreDto } from './dto/create-valore.dto';
@@ -16,7 +17,8 @@ export class ValoresService {
     
     @InjectModel( Valuee.name )
     private readonly valoreModel: Model<Valuee>,
-
+    // @InjectModel( Order.name )
+    // private readonly orderModel: Model<Order>,
   ) {}
 
 
@@ -95,6 +97,12 @@ export class ValoresService {
     if ( !isValidObjectId( id ) ) {
       throw new BadRequestException(`id "${ id }" not Valid`);
     }
+        
+    // const invoices = await this.orderModel.findOne({id_client: id });
+    // if (invoices) {
+    //   throw new BadRequestException(`"No Puede Borrar el Cliente "${ id }"por que tiene Comprobantes con este cliente "`);
+    //   return;
+    // }
     
     const { deletedCount } = await this.valoreModel.deleteOne({ _id: id });
     if ( deletedCount === 0 )

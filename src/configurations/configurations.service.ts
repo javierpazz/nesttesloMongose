@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { Configuration } from './entities/configuration.entity';
+import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateConfigurationDto } from './dto/create-configuration.dto';
@@ -16,7 +17,8 @@ export class ConfigurationsService {
     
     @InjectModel( Configuration.name )
     private readonly configurationModel: Model<Configuration>,
-
+    @InjectModel( Order.name )
+    private readonly orderModel: Model<Order>,
   ) {}
 
 
@@ -128,17 +130,18 @@ export class ConfigurationsService {
       throw new BadRequestException(`id "${ id }" not Valid`);
     }
     
-    // const invoices = await Invoice.findOne({
-    //         $or: [
-    //             { id_config: req.params.id },
-    //             { id_config2: req.params.id }
-    //         ]
-    //         });
+    const invoices = await this.orderModel.findOne({
+            $or: [
+                { id_config: id },
+                { id_config2:id }
+            ]
+            });
 
-    // if (invoices) {
-    //   res.status(404).send({ message: 'No Puede Borrar por que tiene Movimientos con este Punto de Venta' });
-    //   return;
-    // }
+    if (invoices) {
+      throw new BadRequestException(`"No Puede Borrar "${ id }"por que tiene Movimientos con este Registro "`);
+
+      return;
+    }
 
     // const receipts = await Receipt.findOne({id_config: req.params.id })
     // if (receipts) {

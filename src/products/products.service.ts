@@ -46,9 +46,34 @@ export class ProductsService {
         .lean();
 
       return configuraciones;
-
-
   }
+
+//////////////////PARA ECOMERCE
+
+  // async findAll( paginationDto: PaginationDto ) {
+  // // isAuth,
+  // // // isAdmin,
+  //   const { limit = 10, offset = 0 } = paginationDto;
+
+  //   // return this.productModel.find()
+  //   const products = await this.productModel.find()
+  //   // .limit( limit )
+  //   // .skip( offset )
+  //   // .sort({
+  //   //   no: 1
+  //   // })
+  //   .select('-__v');
+
+  // return {
+  //     total: await this.productModel.countDocuments(),
+  //     limit,
+  //     offset,
+  //     products,
+  //   };
+  // }
+//////////////////PARA ECOMERCE
+
+
 
   async findOne(term: string) {
     

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { User } from './entities/user.entity';
+import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateUserDto } from './dto/create-user.dto';
@@ -16,6 +17,9 @@ export class UsersService {
     
     @InjectModel( User.name )
     private readonly userModel: Model<User>,
+
+    @InjectModel( Order.name )
+    private readonly orderModel: Model<Order>,
 
   ) {}
 
@@ -94,6 +98,13 @@ export class UsersService {
   async remove(id: string) {
     if ( !isValidObjectId( id ) ) {
       throw new BadRequestException(`id "${ id }" not Valid`);
+    }
+    
+    
+    const invoices = await this.orderModel.findOne({id_parte: id });
+    if (invoices) {
+      throw new BadRequestException(`"No Puede Borrar el Usuario "${ id }"por que tiene Movimientos con este Usuario "`);
+      return;
     }
     
     const { deletedCount } = await this.userModel.deleteOne({ _id: id });

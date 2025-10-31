@@ -23,6 +23,7 @@ import { ProveedoresModule } from './proveedores/proveedores.module';
 import { ValoresModule } from './valores/valores.module';
 import { EncargadosModule } from './encargados/encargados.module';
 import { EstadosordenModule } from './estadosorden/estadosorden.module';
+import { InvoicesModule } from './invoices/invoices.module';
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { EstadosordenModule } from './estadosorden/estadosorden.module';
     ValoresModule,
     EncargadosModule,
     EstadosordenModule,
+    InvoicesModule,
 
   ],
 })

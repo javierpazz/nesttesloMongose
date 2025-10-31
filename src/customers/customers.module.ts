@@ -3,13 +3,16 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { CustomersService } from './customers.service';
 import { CustomersController } from './customers.controller';
 import { Customer, CustomerSchema } from './entities/customer.entity';
+import { InvoicesModule } from 'src/invoices/invoices.module';
 
 @Module({
   controllers: [CustomersController],
   providers: [CustomersService],
   imports: [
-  
-      MongooseModule.forFeature([
+
+        InvoicesModule,
+
+        MongooseModule.forFeature([
         {
           name: Customer.name,
           schema: CustomerSchema,

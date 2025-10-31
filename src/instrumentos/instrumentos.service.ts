@@ -2,11 +2,13 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { Instrumento } from './entities/instrumento.entity';
+import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateInstrumentoDto } from './dto/create-instrumento.dto';
 import { UpdateInstrumentoDto } from './dto/update-instrumento.dto';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { CreateParamsDto } from './dto/create-params.dto';
 
 
 @Injectable()
@@ -16,7 +18,8 @@ export class InstrumentosService {
     
     @InjectModel( Instrumento.name )
     private readonly instrumentoModel: Model<Instrumento>,
-
+    @InjectModel( Order.name )
+    private readonly orderModel: Model<Order>,
   ) {}
 
 
@@ -51,18 +54,12 @@ export class InstrumentosService {
   }
 
   async findOne(term: string) {
-    
     let instrumento: Instrumento;
-    if ( term ) {
-      instrumento = await this.instrumentoModel.findOne({ codCon: term });
-    }
-
-    if ( !instrumento && isValidObjectId( term ) ) {
+    
+    if ( isValidObjectId( term ) ) {
+      console.log(term)
+      console.log("term")
       instrumento = await this.instrumentoModel.findById( term );
-    }
-
-    if ( !instrumento ) {
-      instrumento = await this.instrumentoModel.findOne({ name: term.toLowerCase().trim() })
     }
 
 
@@ -89,12 +86,33 @@ export class InstrumentosService {
     }
   }
 
+  async updateDet(createParamsDto: any) {
+    const instrumentoB = await this.findOne( createParamsDto.body._id );
+    if ( createParamsDto.name )
+      createParamsDto.name = createParamsDto.name.toUpperCase();
+    
+    try {
+      await instrumentoB.updateOne( createParamsDto.body );
+      // return { ...instrumentoB.toJSON(), ...updateInstrumentoDto };
+      return { createParamsDto };
+      
+    } catch (error) {
+      this.handleExceptions( error );
+    }
+  }
 
 
   async remove(id: string) {
     if ( !isValidObjectId( id ) ) {
       throw new BadRequestException(`id "${ id }" not Valid`);
     }
+    
+    const invoices = await this.orderModel.findOne({id_instru: id });
+    if (invoices) {
+      throw new BadRequestException(`"No Puede Borrar "${ id }"por que tiene Movimientos con este Instrumento "`);
+      return;
+    }
+    
     
     const { deletedCount } = await this.instrumentoModel.deleteOne({ _id: id });
     if ( deletedCount === 0 )

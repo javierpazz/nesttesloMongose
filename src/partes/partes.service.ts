@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { Parte } from './entities/parte.entity';
+import { Order } from 'src/invoices/entities/invoice.entity';
 
 
 import { CreateParteDto } from './dto/create-parte.dto';
@@ -16,6 +17,9 @@ export class PartesService {
     
     @InjectModel( Parte.name )
     private readonly parteModel: Model<Parte>,
+
+    @InjectModel( Order.name )
+    private readonly orderModel: Model<Order>,
 
   ) {}
 
@@ -95,6 +99,15 @@ export class PartesService {
     if ( !isValidObjectId( id ) ) {
       throw new BadRequestException(`id "${ id }" not Valid`);
     }
+
+    
+    const invoices = await this.orderModel.findOne({id_parte: id });
+    if (invoices) {
+      throw new BadRequestException(`"No Puede Borrar "${ id }"por que tiene Movimientos con esta Parte "`);
+      return;
+    }
+    
+
     
     const { deletedCount } = await this.parteModel.deleteOne({ _id: id });
     if ( deletedCount === 0 )
